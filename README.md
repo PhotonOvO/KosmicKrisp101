@@ -6,7 +6,7 @@
 
 | 顺序 | Sample | 学习内容 | 状态 |
 | --- | --- | --- | --- |
-| 01 | [Buffer Copy](samples/buffer_copy/buffer_copy.cpp) | Buffer 创建、内存映射、GPU 拷贝与 CPU 结果校验 | 已实现 |
+| 01 | Buffer Copy：[Vulkan](samples/buffer_copy/buffer_copy.cpp) / [Metal 4（metal-cpp）](samples/buffer_copy/buffer_copy_metal4.cpp) | Buffer 创建、GPU 拷贝与 CPU 结果校验，对照两种 API | Vulkan 已验证；Metal 4 待 Mac 验证 |
 | 02 | Staging Buffer | 上传 Buffer、Device Local 内存与数据回读 | 计划中 |
 | 03 | Compute Buffer Add | Compute Pipeline、Descriptor 与 Dispatch | 计划中 |
 | 04 | Image Copy | Image 创建、布局转换与 Buffer / Image 拷贝 | 计划中 |

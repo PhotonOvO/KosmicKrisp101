@@ -1,30 +1,16 @@
 #include "framework/buffer.hpp"
 #include "samples/sample.hpp"
-
-#include <algorithm>
-#include <array>
-#include <cstring>
-#include <iostream>
-#include <stdexcept>
-#include <string>
+#include "samples/buffer_copy/copy_data.hpp"
 
 namespace kk101 {
 
 void run_buffer_copy(Context& context)
 {
-    constexpr std::size_t element_count = 1024;
-    constexpr VkDeviceSize byte_count = element_count * sizeof(uint32_t);
-    std::array<uint32_t, element_count> expected{};
-    for (std::size_t i = 0; i < expected.size(); ++i)
-        expected[i] = static_cast<uint32_t>(i) * 17U + 3U;
+    constexpr VkDeviceSize byte_count = buffer_copy::byte_count;
 
     HostBuffer source(context, byte_count, VK_BUFFER_USAGE_TRANSFER_SRC_BIT);
     HostBuffer destination(context, byte_count, VK_BUFFER_USAGE_TRANSFER_DST_BIT);
-    const auto expected_bytes = std::as_bytes(std::span{expected});
-    std::ranges::copy(expected_bytes, source.bytes().begin());
-    // Every destination byte starts different from its expected value.
-    for (std::size_t i = 0; i < expected_bytes.size(); ++i)
-        destination.bytes()[i] = expected_bytes[i] ^ std::byte{0xff};
+    buffer_copy::initialize(source.bytes(), destination.bytes());
 
     context.submit_and_wait([&](VkCommandBuffer command) {
         // Submission makes prior coherent host writes available to the device.
@@ -45,14 +31,7 @@ void run_buffer_copy(Context& context)
             VK_PIPELINE_STAGE_HOST_BIT, 0, 0, nullptr, 1, &barrier, 0, nullptr);
     });
 
-    std::array<uint32_t, element_count> actual{};
-    std::memcpy(actual.data(), destination.bytes().data(), static_cast<std::size_t>(byte_count));
-    for (std::size_t i = 0; i < expected.size(); ++i)
-        if (actual[i] != expected[i])
-            throw std::runtime_error("Readback mismatch at element " + std::to_string(i));
-    std::cout << "Copied " << byte_count << " bytes (" << element_count << " uint32 values)\n"
-              << "First values: " << actual[0] << ", " << actual[1] << ", " << actual[2] << "\n"
-              << "PASS: every element matches\n";
+    buffer_copy::verify(destination.bytes());
 }
 
 } // namespace kk101
